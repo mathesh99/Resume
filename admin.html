@@ -265,8 +265,15 @@
 
         <!-- Panel 4: Technical Skills -->
         <div class="admin-panel" id="panel-skills">
-          <h3 class="admin-panel-title">Technical Competencies</h3>
-          <p style="color: var(--text-secondary); margin-bottom: 20px;">Add categories (Languages, Tools, etc.) and specific skill ratings (0-100%).</p>
+          <div class="admin-panel-header">
+            <div>
+              <h3 class="admin-panel-title">Technical Competencies</h3>
+              <p style="color: var(--text-secondary);">Drag by the <i class="fa-solid fa-grip-vertical"></i> handle or use arrows to reorder categories &amp; skills, and adjust ratings (0-100%).</p>
+            </div>
+            <button type="button" class="btn-add-item" id="add-skill-category-btn">
+              <i class="fa-solid fa-plus"></i> Add Category
+            </button>
+          </div>
           <div id="skills-list-container" class="list-editor-container">
             <!-- Dynamically populated -->
           </div>
@@ -277,7 +284,7 @@
           <div class="admin-panel-header">
             <div>
               <h3 class="admin-panel-title">Featured Projects Portfolio</h3>
-              <p style="color: var(--text-secondary);">Manage your projects, roles, tech stacks, and links.</p>
+              <p style="color: var(--text-secondary);">Drag by the <i class="fa-solid fa-grip-vertical"></i> handle or use arrows to reorder cards, edit stacks, and manage links.</p>
             </div>
             <button class="btn-add-item" id="add-project-btn">
               <i class="fa-solid fa-plus"></i> Add Project
@@ -438,8 +445,8 @@
   </div>
 
   <!-- Load resume data configurations -->
-  <script src="resume-data.js?v=41"></script>
+  <script src="resume-data.js?v=42"></script>
   <!-- Dashboard Controller Script -->
-  <script src="admin.js?v=41"></script>
+  <script src="admin.js?v=42"></script>
 </body>
 </html>

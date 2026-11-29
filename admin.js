@@ -824,18 +824,101 @@ document.addEventListener("DOMContentLoaded", () => {
   addEduBtn.addEventListener("click", () => addEducationItem());
 
   /* ==========================================================================
+     SHARED REORDER HELPERS (UP/DOWN ARROWS + DRAG-AND-DROP HANDLES)
+     ========================================================================== */
+  const refreshOrderControls = (container, selector, controlScopeSelector = "") => {
+    if (!container) return;
+    const items = Array.from(container.querySelectorAll(`:scope > ${selector}`));
+    items.forEach((el, idx) => {
+      const scope = controlScopeSelector ? el.querySelector(controlScopeSelector) : el;
+      if (!scope) return;
+      const badge = scope.querySelector(".order-index-badge");
+      if (badge) badge.textContent = `#${idx + 1}`;
+      const upBtn = scope.querySelector(".btn-move-up");
+      const downBtn = scope.querySelector(".btn-move-down");
+      if (upBtn) upBtn.disabled = idx === 0;
+      if (downBtn) downBtn.disabled = idx === items.length - 1;
+    });
+  };
+
+  let activeDraggedItem = null;
+  const setupReorderableItem = (item, container, selector, handleSelector, controlScopeSelector = "") => {
+    const scope = controlScopeSelector ? item.querySelector(controlScopeSelector) : item;
+    if (!scope) return;
+
+    const upBtn = scope.querySelector(".btn-move-up");
+    const downBtn = scope.querySelector(".btn-move-down");
+
+    const moveItem = (direction) => {
+      const sibling = direction < 0 ? item.previousElementSibling : item.nextElementSibling;
+      if (!sibling) return;
+      container.insertBefore(direction < 0 ? item : sibling, direction < 0 ? sibling : item);
+      refreshOrderControls(container, selector, controlScopeSelector);
+      item.classList.remove("reorder-flash");
+      void item.offsetWidth;
+      item.classList.add("reorder-flash");
+    };
+
+    if (upBtn) upBtn.addEventListener("click", () => moveItem(-1));
+    if (downBtn) downBtn.addEventListener("click", () => moveItem(1));
+
+    const handle = scope.querySelector(handleSelector);
+    if (handle) {
+      handle.addEventListener("pointerdown", () => { item.draggable = true; });
+      handle.addEventListener("pointerup", () => { item.draggable = false; });
+    }
+
+    item.addEventListener("dragstart", (e) => {
+      if (activeDraggedItem && activeDraggedItem !== item) return;
+      activeDraggedItem = item;
+      item.classList.add("is-dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", "");
+      }
+      e.stopPropagation();
+    });
+
+    item.addEventListener("dragend", (e) => {
+      item.draggable = false;
+      item.classList.remove("is-dragging");
+      if (activeDraggedItem === item) {
+        activeDraggedItem = null;
+        refreshOrderControls(container, selector, controlScopeSelector);
+      }
+      e.stopPropagation();
+    });
+
+    item.addEventListener("dragover", (e) => {
+      if (!activeDraggedItem || activeDraggedItem === item || activeDraggedItem.parentElement !== container) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = item.getBoundingClientRect();
+      const after = e.clientY > rect.top + rect.height / 2;
+      container.insertBefore(activeDraggedItem, after ? item.nextElementSibling : item);
+    });
+  };
+
+  /* ==========================================================================
      DYNAMIC SKILLS LIST MANAGER
      ========================================================================== */
   const skillsContainer = document.getElementById("skills-list-container");
+  const addSkillCategoryBtn = document.getElementById("add-skill-category-btn");
 
-  const createSkillItemRow = (skillName = "", level = 80) => {
+  const createSkillItemRow = (itemsList, skillName = "", level = 80) => {
     const row = document.createElement("div");
     row.className = "bullet-editor-row skill-row-item";
+    const escapedName = String(skillName || "").replace(/"/g, "&quot;");
     row.innerHTML = `
-      <input type="text" class="form-input skill-name-input" value="${skillName}" placeholder="Skill name" required>
+      <span class="drag-handle row-drag-handle" title="Drag to reorder skill"><i class="fa-solid fa-grip-vertical"></i></span>
+      <input type="text" class="form-input skill-name-input" value="${escapedName}" placeholder="Skill name" required>
       <input type="range" class="skill-range-input" min="0" max="100" value="${level}">
       <span class="skill-percent-display">${level}%</span>
-      <button type="button" class="btn-icon btn-remove-skill" title="Remove Skill"><i class="fa-solid fa-trash-can" style="color:#ef4444;"></i></button>
+      <div class="skill-row-actions">
+        <button type="button" class="btn-icon btn-move-up" title="Move Skill Up"><i class="fa-solid fa-arrow-up"></i></button>
+        <button type="button" class="btn-icon btn-move-down" title="Move Skill Down"><i class="fa-solid fa-arrow-down"></i></button>
+        <button type="button" class="btn-icon btn-remove-skill" title="Remove Skill"><i class="fa-solid fa-trash-can" style="color:#ef4444;"></i></button>
+      </div>
     `;
 
     const range = row.querySelector(".skill-range-input");
@@ -846,18 +929,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
     row.querySelector(".btn-remove-skill").addEventListener("click", () => {
       row.remove();
+      refreshOrderControls(itemsList, ".skill-row-item");
     });
 
+    setupReorderableItem(row, itemsList, ".skill-row-item", ".row-drag-handle");
     return row;
   };
 
   const addSkillCategoryPanel = (cat = {}) => {
     const panel = document.createElement("div");
     panel.className = "list-editor-item skill-category-item";
+    const escapedCategory = String(cat.category || "").replace(/"/g, "&quot;");
     panel.innerHTML = `
-      <div class="list-item-header skill-category-header">
-        <input type="text" class="form-input skill-category-name" value="${cat.category || ''}" placeholder="Category Title" required>
-        <button type="button" class="btn btn-secondary btn-add-skill-row admin-mini-btn"><i class="fa-solid fa-plus"></i> Add Skill</button>
+      <div class="list-item-header skill-category-header reorderable-header">
+        <div class="reorder-title-wrap skill-category-title-wrap">
+          <span class="drag-handle card-drag-handle" title="Drag to reorder category"><i class="fa-solid fa-grip-vertical"></i></span>
+          <span class="order-index-badge">#1</span>
+          <input type="text" class="form-input skill-category-name" value="${escapedCategory}" placeholder="Category Title" required>
+        </div>
+        <div class="reorder-actions-group">
+          <button type="button" class="btn-icon btn-move-up" title="Move Category Up"><i class="fa-solid fa-arrow-up"></i></button>
+          <button type="button" class="btn-icon btn-move-down" title="Move Category Down"><i class="fa-solid fa-arrow-down"></i></button>
+          <button type="button" class="btn btn-secondary btn-add-skill-row admin-mini-btn"><i class="fa-solid fa-plus"></i> Add Skill</button>
+          <button type="button" class="btn-delete remove-item-btn inline-delete-btn" title="Remove Category"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
       </div>
       <div class="bullets-editor skill-items-list" style="gap:15px; margin-top:10px;">
         <!-- Skill items appended here -->
@@ -867,18 +962,33 @@ document.addEventListener("DOMContentLoaded", () => {
     const itemsList = panel.querySelector(".skill-items-list");
     if (cat.items && cat.items.length > 0) {
       cat.items.forEach(sk => {
-        itemsList.appendChild(createSkillItemRow(sk.name, sk.level));
+        itemsList.appendChild(createSkillItemRow(itemsList, sk.name, sk.level));
       });
     } else {
-      itemsList.appendChild(createSkillItemRow());
+      itemsList.appendChild(createSkillItemRow(itemsList));
     }
+    refreshOrderControls(itemsList, ".skill-row-item");
 
     panel.querySelector(".btn-add-skill-row").addEventListener("click", () => {
-      itemsList.appendChild(createSkillItemRow());
+      itemsList.appendChild(createSkillItemRow(itemsList));
+      refreshOrderControls(itemsList, ".skill-row-item");
+    });
+
+    panel.querySelector(":scope > .skill-category-header .remove-item-btn").addEventListener("click", () => {
+      if (confirm("Are you sure you want to remove this skill category?")) {
+        panel.remove();
+        refreshOrderControls(skillsContainer, ".skill-category-item", ":scope > .skill-category-header");
+      }
     });
 
     skillsContainer.appendChild(panel);
+    setupReorderableItem(panel, skillsContainer, ".skill-category-item", ".card-drag-handle", ":scope > .skill-category-header");
+    refreshOrderControls(skillsContainer, ".skill-category-item", ":scope > .skill-category-header");
   };
+
+  if (addSkillCategoryBtn) {
+    addSkillCategoryBtn.addEventListener("click", () => addSkillCategoryPanel());
+  }
 
   /* ==========================================================================
      DYNAMIC PROJECTS MANAGER
@@ -890,28 +1000,38 @@ document.addEventListener("DOMContentLoaded", () => {
     const item = document.createElement("div");
     item.className = "list-editor-item";
     item.innerHTML = `
-      <button type="button" class="btn-delete remove-item-btn" title="Remove Project"><i class="fa-solid fa-trash-can"></i></button>
-      <div class="list-item-header">Portfolio Project</div>
+      <div class="list-item-header reorderable-header">
+        <div class="reorder-title-wrap">
+          <span class="drag-handle card-drag-handle" title="Drag to reorder project"><i class="fa-solid fa-grip-vertical"></i></span>
+          <span class="reorder-label">Portfolio Project</span>
+          <span class="order-index-badge">#1</span>
+        </div>
+        <div class="reorder-actions-group">
+          <button type="button" class="btn-icon btn-move-up" title="Move Project Up"><i class="fa-solid fa-arrow-up"></i></button>
+          <button type="button" class="btn-icon btn-move-down" title="Move Project Down"><i class="fa-solid fa-arrow-down"></i></button>
+          <button type="button" class="btn-delete remove-item-btn inline-delete-btn" title="Remove Project"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      </div>
 
       <div class="admin-form-row">
         <div class="form-group">
           <label>Project Title</label>
-          <input type="text" class="form-input proj-title" value="${proj.title || ''}" placeholder="e.g. Market Trend Predictor" required>
+          <input type="text" class="form-input proj-title" value="${String(proj.title || '').replace(/"/g, '&quot;')}" placeholder="e.g. Market Trend Predictor" required>
         </div>
         <div class="form-group">
           <label>Category Label</label>
-          <input type="text" class="form-input proj-category" value="${proj.category || ''}" placeholder="e.g. AI & ML or Fullstack" required>
+          <input type="text" class="form-input proj-category" value="${String(proj.category || '').replace(/"/g, '&quot;')}" placeholder="e.g. AI & ML or Fullstack" required>
         </div>
       </div>
 
       <div class="admin-form-row">
         <div class="form-group">
           <label>Your Role</label>
-          <input type="text" class="form-input proj-role" value="${proj.role || ''}" placeholder="e.g. Lead Architect" required>
+          <input type="text" class="form-input proj-role" value="${String(proj.role || '').replace(/"/g, '&quot;')}" placeholder="e.g. Lead Architect" required>
         </div>
         <div class="form-group">
           <label>Visual Accent Gradient / Color</label>
-          <input type="text" class="form-input proj-color" value="${proj.accentColor || ''}" placeholder="e.g. linear-gradient(135deg, #667eea, #764ba2)" required>
+          <input type="text" class="form-input proj-color" value="${String(proj.accentColor || '').replace(/"/g, '&quot;')}" placeholder="e.g. linear-gradient(135deg, #667eea, #764ba2)" required>
         </div>
       </div>
 
@@ -922,28 +1042,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <div class="form-group">
         <label>Technologies Used (Comma separated)</label>
-        <input type="text" class="form-input proj-tech" value="${proj.techStack ? proj.techStack.join(', ') : ''}" placeholder="e.g. Python, RAG, WebRTC" required>
+        <input type="text" class="form-input proj-tech" value="${String(proj.techStack ? proj.techStack.join(', ') : '').replace(/"/g, '&quot;')}" placeholder="e.g. Python, RAG, WebRTC" required>
       </div>
 
       <div class="admin-form-row">
         <div class="form-group">
           <label>GitHub Code Link (Optional)</label>
-          <input type="url" class="form-input proj-github" value="${proj.githubLink || ''}" placeholder="https://github.com/...">
+          <input type="url" class="form-input proj-github" value="${String(proj.githubLink || '').replace(/"/g, '&quot;')}" placeholder="https://github.com/...">
         </div>
         <div class="form-group">
           <label>Live Website Link (Optional)</label>
-          <input type="url" class="form-input proj-live" value="${proj.liveLink || ''}" placeholder="https://...">
+          <input type="url" class="form-input proj-live" value="${String(proj.liveLink || '').replace(/"/g, '&quot;')}" placeholder="https://...">
         </div>
       </div>
     `;
 
-    item.querySelector(".remove-item-btn").addEventListener("click", () => {
+    item.querySelector(":scope > .reorderable-header .remove-item-btn").addEventListener("click", () => {
       if (confirm("Are you sure you want to remove this project?")) {
         item.remove();
+        refreshOrderControls(projectsContainer, ".list-editor-item", ":scope > .reorderable-header");
       }
     });
 
     projectsContainer.appendChild(item);
+    setupReorderableItem(item, projectsContainer, ".list-editor-item", ".card-drag-handle", ":scope > .reorderable-header");
+    refreshOrderControls(projectsContainer, ".list-editor-item", ":scope > .reorderable-header");
   };
 
   addProjBtn.addEventListener("click", () => addProjectItem());

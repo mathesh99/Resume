@@ -1176,15 +1176,9 @@ body.modal-open {
   overflow: hidden;
 }
 
-[data-theme="light"] .project-card {
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
-}
-
 /* Project Card Visual Header */
 .project-visual {
-  height: 155px;
+  height: 160px;
   width: 100%;
   position: relative;
   display: flex;
@@ -1198,18 +1192,14 @@ body.modal-open {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, var(--bg-card) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, var(--bg-card) 100%);
   z-index: 1;
-}
-
-[data-theme="light"] .project-visual::after {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 30%, #ffffff 100%);
 }
 
 .project-gradient {
   position: absolute;
   inset: 0;
-  opacity: 0.9;
+  opacity: 0.8;
   transition: var(--transition-smooth);
 }
 
@@ -2516,6 +2506,121 @@ body.admin-page .admin-content-wrapper {
   font-size: 1.1rem;
 }
 
+.reorderable-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.reorder-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.skill-category-title-wrap {
+  flex: 1 1 260px;
+}
+
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: grab;
+  flex-shrink: 0;
+  transition: var(--transition-fast);
+}
+
+.drag-handle:hover {
+  color: var(--primary);
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.order-index-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--primary);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  flex-shrink: 0;
+}
+
+.reorder-actions-group,
+.skill-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-move-up,
+.btn-move-down {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.btn-move-up:hover:not(:disabled),
+.btn-move-down:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.btn-move-up:disabled,
+.btn-move-down:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.inline-delete-btn {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+}
+
+.list-editor-item.is-dragging,
+.skill-row-item.is-dragging {
+  opacity: 0.55;
+  border-color: var(--primary);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.2);
+}
+
+@keyframes reorderFlashHighlight {
+  0% { box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.55); }
+  100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+}
+
+.reorder-flash {
+  animation: reorderFlashHighlight 0.45s ease-out;
+}
+
 .skill-name-input {
   flex: 2 1 180px;
   min-width: 0;
@@ -2946,27 +3051,41 @@ body.admin-page .toggle-password-visibility {
     padding-right: 0;
   }
 
+  body.admin-page .skill-category-title-wrap {
+    width: 100%;
+  }
+
+  body.admin-page .reorder-actions-group {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
   body.admin-page .skill-category-name {
     max-width: 100%;
     font-size: 1rem;
   }
 
   body.admin-page .skill-category-header .btn-add-skill-row {
-    width: 100%;
+    flex: 1 1 auto;
     justify-content: center;
     padding: 8px 12px;
   }
 
   body.admin-page .skill-row-item {
     display: grid;
-    grid-template-columns: 1fr 48px;
+    grid-template-columns: 28px 1fr auto;
     grid-template-areas:
-      "name remove"
-      "range pct";
-    gap: 10px;
+      "drag name actions"
+      "range range pct";
+    gap: 8px;
     align-items: center;
     padding-bottom: 12px;
     border-bottom: 1px dashed var(--border-color);
+  }
+
+  body.admin-page .row-drag-handle {
+    grid-area: drag;
   }
 
   body.admin-page .skill-row-item:last-child {
@@ -2978,8 +3097,8 @@ body.admin-page .toggle-password-visibility {
     grid-area: name;
   }
 
-  body.admin-page .btn-remove-skill {
-    grid-area: remove;
+  body.admin-page .skill-row-actions {
+    grid-area: actions;
     justify-self: end;
   }
 
