@@ -1,6 +1,6 @@
 // Personal Portfolio and Resume Data - Mathesh Nadar
 const resumeData = {
-  "updatedAt": 1795167456093,
+  "updatedAt": 1795979076504,
   "personal": {
     "name": "Mathesh Nadar",
     "title": "CYBERSECURITY ANALYST",
@@ -301,8 +301,8 @@ const resumeData = {
         "Razorpay",
         "Cloudinary"
       ],
-      "githubLink": "https://github.com/mathesh99/velour-clothing-website",
-      "liveLink": "https://he-and-she-clothing.vercel.app/",
+      "githubLink": "https://github.com/mathesh99/Clothing-Website",
+      "liveLink": "",
       "accentColor": "linear-gradient(135deg, #1f1f1f 0%, #c5a059 100%)"
     },
     {
@@ -321,7 +321,7 @@ const resumeData = {
         "Docker",
         "DevSecOps"
       ],
-      "githubLink": "https://github.com/mathesh99/finsoc-soar",
+      "githubLink": "https://github.com/mathesh99/FinSOC-SOAR",
       "liveLink": "",
       "accentColor": "linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)"
     },
