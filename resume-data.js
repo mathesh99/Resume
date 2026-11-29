@@ -1,6 +1,6 @@
 // Personal Portfolio and Resume Data - Mathesh Nadar
 const resumeData = {
-  "updatedAt": 1795981800000,
+  "updatedAt": 1795982500000,
   "personal": {
     "name": "Mathesh Nadar",
     "title": "CYBERSECURITY ANALYST",
@@ -286,23 +286,28 @@ const resumeData = {
   "projects": [
     {
       "title": "VELOUR — Luxury Fashion E-Commerce Platform",
-      "description": "Full-stack luxury fashion e-commerce monorepo with multi-variant SKU inventory, guest-to-account cart sync, Brevo OTP authentication, Razorpay checkout, and real-time analytics.",
+      "description": "Editorial-grade, full-stack luxury fashion e-commerce monorepo platform featuring multi-variant inventory control (sizes/colors/SKUs), guest-to-account cart synchronization, Brevo OTP email authentication, Razorpay payments, and an administrative real-time analytics suite.",
       "category": "Fullstack",
       "role": "Full-Stack Developer",
       "techStack": [
         "React 19",
         "TypeScript",
         "Node.js",
+        "Express 5",
         "PostgreSQL",
-        "Redis"
+        "Prisma ORM",
+        "Redis",
+        "Tailwind CSS",
+        "Razorpay",
+        "Cloudinary"
       ],
       "githubLink": "https://github.com/mathesh99/velour-clothing-website",
       "liveLink": "",
       "accentColor": "linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)"
     },
     {
-      "title": "FinSOC-SOAR — Financial SOC & SOAR Platform",
-      "description": "Mini-SIEM & SOAR platform for financial services featuring Sigma YAML detection mapped to MITRE ATT&CK (>80% alert reduction), IOC enrichment, and automated NIST SP 800-61 containment playbooks.",
+      "title": "FinSOC-SOAR — Financial SOC Detection & SOAR Platform",
+      "description": "Enterprise-grade mini-SIEM & SOAR platform engineered for financial services (trading desks & investment banks). Ingests multi-source telemetry, executes Sigma-style YAML detection mapped to MITRE ATT&CK, correlates multi-stage attack chains (>80% alert reduction), enriches IOCs via AbuseIPDB & VirusTotal, and automates NIST SP 800-61 containment playbooks with banking DLP.",
       "category": "Cybersecurity",
       "role": "Security & Backend Developer",
       "techStack": [
@@ -310,7 +315,11 @@ const resumeData = {
         "FastAPI",
         "MITRE ATT&CK",
         "NIST SP 800-61",
-        "Docker"
+        "AbuseIPDB",
+        "VirusTotal v3",
+        "SQLite (WAL)",
+        "Docker",
+        "DevSecOps"
       ],
       "githubLink": "https://github.com/mathesh99/finsoc-soar",
       "liveLink": "",
