@@ -1,6 +1,6 @@
 // Personal Portfolio and Resume Data - Mathesh Nadar
 const resumeData = {
-  "updatedAt": 1795981221975,
+  "updatedAt": 1795981800000,
   "personal": {
     "name": "Mathesh Nadar",
     "title": "CYBERSECURITY ANALYST",
@@ -317,64 +317,73 @@ const resumeData = {
       "accentColor": "linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%)"
     },
     {
-      "title": "RAG Based Market Trend Predictor",
-      "description": "Generative AI system for market trend analysis using Retrieval-Augmented Generation (RAG) to extract sentiment and predictive insights from news and historical data.",
+      "title": "Generative AI Market Trend Predictor & Sentiment Analyzer",
+      "description": "Institutional equity research and trend forecasting platform combining Yahoo Finance & RSS crawlers, vectorized technical analytics (RSI, MACD, Bollinger Bands, Options PCR), citation-aware ChromaDB RAG, Google Gemini 2.5 synthesis, SQLite accuracy tracking, gTTS audio briefings, and ReportLab PDF dossiers.",
       "category": "AI & ML",
       "role": "AI / Data Scientist",
       "techStack": [
-        "Python",
+        "Python 3.12",
+        "Google Gemini 2.5",
         "LangChain",
-        "OpenAI API",
+        "ChromaDB",
         "Streamlit",
-        "RAG"
+        "Plotly",
+        "SQLite",
+        "ReportLab"
       ],
       "githubLink": "https://github.com/mathesh99/RAG-Based-Market-Trend-Predictor",
       "liveLink": "",
       "accentColor": "linear-gradient(135deg, #8a2be2 0%, #4a00e0 100%)"
     },
     {
-      "title": "Customer Segmentation ML Model",
-      "description": "Machine learning clustering model implementing K-Means algorithm to segment customers based on purchase behavior and demographics for targeted marketing.",
+      "title": "Advanced Customer Segmentation in E-Commerce",
+      "description": "Enterprise ML analytics framework segmenting 5,000+ multi-modal shopper records using Scikit-Learn K-Means++, GPU/CPU-accelerated PyTorch Tensor K-Means, 2D/3D PCA (>77% variance), and 5×5×5 RFM quintile matrices to generate automated marketing personas, CLV playbooks, and batch Streamlit scoring.",
       "category": "AI & ML",
       "role": "Machine Learning Developer",
       "techStack": [
-        "Python",
+        "Python 3.12",
+        "PyTorch",
         "Scikit-Learn",
+        "Streamlit",
+        "Plotly",
         "Pandas",
-        "NumPy",
-        "Matplotlib"
+        "PCA & RFM"
       ],
       "githubLink": "https://github.com/mathesh99",
       "liveLink": "",
       "accentColor": "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"
     },
     {
-      "title": "Cashify-Like Gadget Valuation Platform",
-      "description": "Full-stack dynamic valuation platform with tiered device grading algorithms, automated price calculation matrices, and order management capabilities.",
+      "title": "Cashify — Modern Gadget Valuation & Re-Commerce Platform",
+      "description": "Full-stack trade-in, certified refurbished marketplace (Grade A/B/C), and doorstep repair platform powered by a 10-phase dynamic valuation engine (brand-tier age curves, OEM repair deductions, fraud checks, market blending, hardware multipliers), JWT-secured 8-tab Admin Dashboard, Multer uploads, and SQLite3.",
       "category": "Fullstack",
       "role": "Full-Stack Developer",
       "techStack": [
-        "HTML5",
-        "PHP",
-        "JavaScript",
-        "MySQL",
-        "CSS3"
+        "React 19",
+        "Vite 5",
+        "Node.js",
+        "Express 5",
+        "SQLite3",
+        "JWT",
+        "Multer"
       ],
-      "githubLink": "https://github.com/mathesh99",
+      "githubLink": "https://github.com/mathesh99/Cashify-Like-Gadget-Valuation-Platform",
       "liveLink": "https://gold-reindeer-161566.hostingersite.com/",
       "accentColor": "linear-gradient(135deg, #f857a6 0%, #ff5858 100%)"
     },
     {
-      "title": "Automatic Timetable Generator System",
-      "description": "Complex algorithmic scheduling system using genetic algorithms and heuristic optimization to automatically resolve faculty, room, and cohort timetable conflicts.",
+      "title": "Automatic Timetable Generator",
+      "description": "Constraint-directed automated scheduling system built as a React 19 PWA and Electron 41 Windows desktop app. Uses BFS ejection-chain repair and simulated annealing CSP across 15+ institutional rules (zero faculty clashes, room/ground limits, parallel divisions, lab blocks) with PDF/Excel export and IndexedDB persistence.",
       "category": "AI & ML",
-      "role": "Algorithm Engineer",
+      "role": "Algorithm & Full-Stack Engineer",
       "techStack": [
-        "HTML5",
-        "PHP",
+        "React 19",
+        "Vite 6",
+        "Electron 41",
         "JavaScript",
-        "MySQL",
-        "Algorithms"
+        "Framer Motion",
+        "BFS CSP Solver",
+        "IndexedDB"
       ],
       "githubLink": "https://github.com/mathesh99/Automatic-Timetable-Generator-System",
       "liveLink": "",
