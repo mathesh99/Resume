@@ -1029,7 +1029,8 @@ document.addEventListener("DOMContentLoaded", () => {
      ========================================================================== */
   const serializeResumeState = () => {
     const state = {};
-    state.updatedAt = Date.now();
+    // Guarantee strictly monotonic timestamp even if local clock lags behind remote updatedAt
+    state.updatedAt = Math.max(Date.now(), (Number(data?.updatedAt) || 0) + 1);
 
     // Custom personal details
     const customDetails = [];
@@ -1212,28 +1213,7 @@ document.addEventListener("DOMContentLoaded", () => {
      GLOBAL TRIGGER CONTROLLERS (SAVE, RESET, EXPORT)
      ========================================================================== */
 
-  // Save changes locally
-  const saveLocalBtn = document.getElementById("save-local-btn");
-  saveLocalBtn.addEventListener("click", () => {
-    try {
-      const state = serializeResumeState();
-      localStorage.setItem("customResumeData", JSON.stringify(state));
-      // Update running memory database
-      data = state;
-      showStatus("Resume changes successfully saved to local browser storage!", "success");
-    } catch (e) {
-      showStatus(e.message || "Failed to save state. Please check form validation.", "error");
-    }
-  });
-
-  // Export config file download
-  const exportFileBtn = document.getElementById("export-file-btn");
-  exportFileBtn.addEventListener("click", () => {
-    try {
-      const state = serializeResumeState();
-      
-      // Build Javascript text contents formatting block
-      const fileContent = `// Personal Portfolio and Resume Data - Mathesh Nadar
+  const buildResumeDataFileContent = (state) => `// Personal Portfolio and Resume Data - Mathesh Nadar
 const resumeData = ${JSON.stringify(state, null, 2)};
 
 // Export data for browser inclusion or node context (supporting both ES modules, CommonJS and standard browser global)
@@ -1243,17 +1223,78 @@ if (typeof module !== 'undefined' && module.exports) {
 }
 `;
 
+  // Persist directly to disk when served by local Node dev server (server.js)
+  const trySaveToLocalServer = async (fileContent) => {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") return false;
+    try {
+      const res = await fetch("/api/save-resume-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: fileContent })
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  };
+
+  // Save changes locally (browser + local disk when server.js is running)
+  const saveLocalBtn = document.getElementById("save-local-btn");
+  saveLocalBtn.addEventListener("click", async () => {
+    try {
+      const state = serializeResumeState();
+      localStorage.setItem("customResumeData", JSON.stringify(state));
+      // Update running memory database
+      data = state;
+      window.resumeData = state;
+
+      const fileContent = buildResumeDataFileContent(state);
+      const savedToDisk = await trySaveToLocalServer(fileContent);
+      if (savedToDisk) {
+        showStatus("Changes saved to browser AND written directly to local resume-data.js!", "success");
+      } else {
+        showStatus("Saved to browser storage! Note: To update resume-data.js on disk automatically, run 'node server.js' (or click Export File / Sync to GitHub).", "success");
+      }
+    } catch (e) {
+      showStatus(e.message || "Failed to save state. Please check form validation.", "error");
+    }
+  });
+
+  // Export config file download (supports overwriting local resume-data.js directly in Chromium)
+  const exportFileBtn = document.getElementById("export-file-btn");
+  exportFileBtn.addEventListener("click", async () => {
+    try {
+      const state = serializeResumeState();
+      const fileContent = buildResumeDataFileContent(state);
+
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: "resume-data.js",
+            types: [{ description: "JavaScript File", accept: { "application/javascript": [".js"] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(fileContent);
+          await writable.close();
+          showStatus("resume-data.js saved directly to your chosen folder!", "success");
+          return;
+        } catch (pickerErr) {
+          if (pickerErr.name === "AbortError") return;
+        }
+      }
+
       const blob = new Blob([fileContent], { type: "application/javascript;charset=utf-8" });
       const url = URL.createObjectURL(blob);
-      
       const link = document.createElement("a");
       link.href = url;
       link.download = "resume-data.js";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
-      showStatus("File configurations generated successfully. Save this download into your project directory!", "success");
+      URL.revokeObjectURL(url);
+
+      showStatus("File generated! Replace resume-data.js in your project folder with this downloaded file.", "success");
     } catch (e) {
       showStatus("Serialization failed! " + e.message, "error");
     }
@@ -1474,15 +1515,7 @@ if (typeof module !== 'undefined' && module.exports) {
       try {
         // 1. Serialize active workspace data state
         const state = serializeResumeState();
-        const fileContent = `// Personal Portfolio and Resume Data - Mathesh Nadar
-const resumeData = ${JSON.stringify(state, null, 2)};
-
-// Export data for browser inclusion or node context (supporting both ES modules, CommonJS and standard browser global)
-window.resumeData = resumeData;
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = resumeData;
-}
-`;
+        const fileContent = buildResumeDataFileContent(state);
 
         // Check file size against GitHub Contents API 1MB limit
         const utf8Bytes = new TextEncoder().encode(fileContent);
@@ -1549,10 +1582,11 @@ if (typeof module !== 'undefined' && module.exports) {
           throw new Error(errData.message || `Failed to update file on GitHub (Status ${putResponse.status}).`);
         }
 
-        // Keep local in-memory and browser storage in sync with what was just committed
+        // Keep local in-memory, browser storage, and local disk (when running server.js) in sync
         data = state;
         window.resumeData = state;
         localStorage.setItem("customResumeData", JSON.stringify(state));
+        await trySaveToLocalServer(fileContent);
 
         showStatus("Successfully synchronized data back to GitHub! Pages deployment started. Live in 30-45 seconds.", "success");
         alert("Successfully synchronized! GitHub Pages will rebuild. The changes will be live globally in 30-45 seconds!");
@@ -1618,6 +1652,7 @@ if (typeof module !== 'undefined' && module.exports) {
       data = parsed;
       window.resumeData = parsed;
       localStorage.setItem("customResumeData", JSON.stringify(parsed));
+      await trySaveToLocalServer(buildResumeDataFileContent(parsed));
       loadDatabase();
 
       showStatus("Successfully loaded latest changes from GitHub!", "success");
