@@ -1176,9 +1176,15 @@ body.modal-open {
   overflow: hidden;
 }
 
+[data-theme="light"] .project-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+}
+
 /* Project Card Visual Header */
 .project-visual {
-  height: 160px;
+  height: 155px;
   width: 100%;
   position: relative;
   display: flex;
@@ -1192,14 +1198,18 @@ body.modal-open {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, var(--bg-card) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, var(--bg-card) 100%);
   z-index: 1;
+}
+
+[data-theme="light"] .project-visual::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 30%, #ffffff 100%);
 }
 
 .project-gradient {
   position: absolute;
   inset: 0;
-  opacity: 0.8;
+  opacity: 0.9;
   transition: var(--transition-smooth);
 }
 

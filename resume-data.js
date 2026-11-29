@@ -1,6 +1,6 @@
 // Personal Portfolio and Resume Data - Mathesh Nadar
 const resumeData = {
-  "updatedAt": 1795166119100,
+  "updatedAt": 1795981221975,
   "personal": {
     "name": "Mathesh Nadar",
     "title": "CYBERSECURITY ANALYST",
@@ -286,28 +286,23 @@ const resumeData = {
   "projects": [
     {
       "title": "VELOUR — Luxury Fashion E-Commerce Platform",
-      "description": "Editorial-grade, full-stack luxury fashion e-commerce monorepo platform featuring multi-variant inventory control (sizes/colors/SKUs), guest-to-account cart synchronization, Brevo OTP email authentication, Razorpay payments, and an administrative real-time analytics suite.",
+      "description": "Full-stack luxury fashion e-commerce monorepo with multi-variant SKU inventory, guest-to-account cart sync, Brevo OTP authentication, Razorpay checkout, and real-time analytics.",
       "category": "Fullstack",
       "role": "Full-Stack Developer",
       "techStack": [
         "React 19",
         "TypeScript",
         "Node.js",
-        "Express 5",
         "PostgreSQL",
-        "Prisma ORM",
-        "Redis",
-        "Tailwind CSS",
-        "Razorpay",
-        "Cloudinary"
+        "Redis"
       ],
       "githubLink": "https://github.com/mathesh99/velour-clothing-website",
       "liveLink": "",
-      "accentColor": "linear-gradient(135deg, #1f1f1f 0%, #c5a059 100%)"
+      "accentColor": "linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)"
     },
     {
-      "title": "FinSOC-SOAR — Financial SOC Detection & SOAR Platform",
-      "description": "Enterprise-grade mini-SIEM & SOAR platform engineered for financial services (trading desks & investment banks). Ingests multi-source telemetry, executes Sigma-style YAML detection mapped to MITRE ATT&CK, correlates multi-stage attack chains (>80% alert reduction), enriches IOCs via AbuseIPDB & VirusTotal, and automates NIST SP 800-61 containment playbooks with banking DLP.",
+      "title": "FinSOC-SOAR — Financial SOC & SOAR Platform",
+      "description": "Mini-SIEM & SOAR platform for financial services featuring Sigma YAML detection mapped to MITRE ATT&CK (>80% alert reduction), IOC enrichment, and automated NIST SP 800-61 containment playbooks.",
       "category": "Cybersecurity",
       "role": "Security & Backend Developer",
       "techStack": [
@@ -315,30 +310,23 @@ const resumeData = {
         "FastAPI",
         "MITRE ATT&CK",
         "NIST SP 800-61",
-        "AbuseIPDB",
-        "VirusTotal v3",
-        "SQLite (WAL)",
-        "Docker",
-        "DevSecOps"
+        "Docker"
       ],
       "githubLink": "https://github.com/mathesh99/finsoc-soar",
       "liveLink": "",
-      "accentColor": "linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)"
+      "accentColor": "linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%)"
     },
     {
       "title": "RAG Based Market Trend Predictor",
-      "description": "Generative AI system for Market Trend Analysis using Retrieval-Augmented Generation (RAG) to predict trends, market sentiment, and insights from news, social media, and historical data.",
+      "description": "Generative AI system for market trend analysis using Retrieval-Augmented Generation (RAG) to extract sentiment and predictive insights from news and historical data.",
       "category": "AI & ML",
       "role": "AI / Data Scientist",
       "techStack": [
         "Python",
-        "Streamlit",
         "LangChain",
         "OpenAI API",
-        "Hugging Face",
-        "Pandas",
-        "Generative AI",
-        "Data Analysis"
+        "Streamlit",
+        "RAG"
       ],
       "githubLink": "https://github.com/mathesh99/RAG-Based-Market-Trend-Predictor",
       "liveLink": "",
@@ -346,7 +334,7 @@ const resumeData = {
     },
     {
       "title": "Customer Segmentation ML Model",
-      "description": "Machine learning clustering model implementing K-Means algorithm to segment customers based on purchase behavior and demographic data for targeted marketing strategies.",
+      "description": "Machine learning clustering model implementing K-Means algorithm to segment customers based on purchase behavior and demographics for targeted marketing.",
       "category": "AI & ML",
       "role": "Machine Learning Developer",
       "techStack": [
@@ -354,8 +342,7 @@ const resumeData = {
         "Scikit-Learn",
         "Pandas",
         "NumPy",
-        "Matplotlib",
-        "Seaborn"
+        "Matplotlib"
       ],
       "githubLink": "https://github.com/mathesh99",
       "liveLink": "",
@@ -387,7 +374,6 @@ const resumeData = {
         "PHP",
         "JavaScript",
         "MySQL",
-        "CSS3",
         "Algorithms"
       ],
       "githubLink": "https://github.com/mathesh99/Automatic-Timetable-Generator-System",
