@@ -348,11 +348,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const getProjectIcon = (techStack) => {
     const techs = techStack.join(" ").toLowerCase();
     if (techs.includes("mitre") || techs.includes("soc") || techs.includes("soar") || techs.includes("security")) return "fa-solid fa-shield-halved";
+    if (techs.includes("python") || techs.includes("flask") || techs.includes("fastapi") || techs.includes("pytorch")) return "fa-brands fa-python";
     if (techs.includes("react") || techs.includes("next")) return "fa-brands fa-react";
     if (techs.includes("kubernetes") || techs.includes("docker")) return "fa-brands fa-docker";
     if (techs.includes("node") || techs.includes("express")) return "fa-brands fa-node-js";
-    if (techs.includes("go")) return "fa-brands fa-golang";
-    if (techs.includes("python") || techs.includes("flask") || techs.includes("fastapi")) return "fa-brands fa-python";
+    if (/\b(go|golang)\b/.test(techs)) return "fa-brands fa-golang";
     return "fa-solid fa-gears";
   };
 
