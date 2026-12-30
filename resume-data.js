@@ -1,6 +1,6 @@
 // Personal Portfolio and Resume Data - Mathesh Nadar
 const resumeData = {
-  "updatedAt": 1798652514772,
+  "updatedAt": 1798652905354,
   "personal": {
     "name": "Mathesh Nadar",
     "title": "CYBERSECURITY ANALYST",
